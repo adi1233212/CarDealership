@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Model;
 using ViewModel;
@@ -11,6 +11,7 @@ namespace WebApplication1.Controllers
     {
         [HttpPut]
         
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int UpdateRole(Role role)
         {
             RoleDB roleDB = new RoleDB();
@@ -19,9 +20,13 @@ namespace WebApplication1.Controllers
             return r;
         }
         [HttpPut]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int UpdateUsers(Users users)
         {
             UsersDB usersDB = new UsersDB();
+            var current = UsersDB.SelectById(users.Id);
+            if (current == null) return 0;
+            users.Pass = string.IsNullOrWhiteSpace(users.Pass) ? current.Pass : AuthController.Hash(users.Email, users.Pass);
             usersDB.Update(users);
             int u = usersDB.SaveChanges();
             return u;
@@ -84,3 +89,4 @@ namespace WebApplication1.Controllers
         }
     }
 }
+

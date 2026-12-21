@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Model;
 using ViewModel;
@@ -12,6 +12,7 @@ namespace WebApplication1.Controllers
 
         [HttpDelete]
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int DeleteRole(Role role)
         {
             RoleDB roleDB = new RoleDB();
@@ -20,6 +21,7 @@ namespace WebApplication1.Controllers
             return r;
         }
         [HttpDelete]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int DeleteUsers(Users users)
         {
             UsersDB usersDB = new UsersDB();
@@ -86,3 +88,4 @@ namespace WebApplication1.Controllers
 
     }
 }
+

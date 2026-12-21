@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Model;
 using ViewModel;
@@ -10,6 +10,7 @@ namespace WebApplication1.Controllers
     public class ApiInsert : ControllerBase
     {
         [HttpPost]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int InsertRole(Role role)
         {
             RoleDB roleDB = new RoleDB();
@@ -18,9 +19,12 @@ namespace WebApplication1.Controllers
             return r;
         }
         [HttpPost]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int InsertUsers(Users users)
         {
             UsersDB usersDB = new UsersDB();
+            if (string.IsNullOrWhiteSpace(users.Pass)) return 0;
+            users.Pass = AuthController.Hash(users.Email, users.Pass);
             usersDB.Insert(users);
             int u = usersDB.SaveChanges();
             return u;
@@ -85,3 +89,4 @@ namespace WebApplication1.Controllers
 
     }
 }
+

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Model;
 using ViewModel;
@@ -10,6 +10,7 @@ namespace WebApplication1.Controllers
     public class ApiSelect : ControllerBase
     {
       [HttpGet]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public UsersList SelectAllUsers()
         {
             UsersDB usersDB = new UsersDB();
@@ -78,3 +79,4 @@ namespace WebApplication1.Controllers
 
     }
 }
+
