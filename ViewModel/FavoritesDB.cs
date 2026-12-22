@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Model;
@@ -23,15 +22,17 @@ namespace ViewModel
             return new Favorites();
         }
 
-        static private FavoritesList list = new FavoritesList();
 
-        public static Favorites SelectById(int id)
+        public static Favorites? SelectById(int id)
         {
             FavoritesDB favoritesDB = new FavoritesDB();
-            list = favoritesDB.SelectAll();
+            FavoritesList list = favoritesDB.SelectAll();
 
-            Favorites f = list.Find(item => item.Id == id);
-            return f;
+            for (int index = 0; index < list.Count; index++)
+            {
+                if (list[index].Id == id) return list[index];
+            }
+            return null;
         }
 
         protected override BaseEntity CreateModel(BaseEntity entity)
@@ -51,8 +52,8 @@ namespace ViewModel
             {
                 string sqlStr = $"Delete FROM Favorites where id=@fid";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@fid", f.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@fid", f.Id));
             }
         }
 

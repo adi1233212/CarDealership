@@ -1,7 +1,6 @@
-﻿using Model;
+using Model;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -24,15 +23,17 @@ namespace ViewModel
             return new Inquiries();
         }
 
-        static private InquiriesList list = new InquiriesList();
 
-        public static Inquiries SelectById(int id)
+        public static Inquiries? SelectById(int id)
         {
             InquiriesDB inquiriesDB = new InquiriesDB();
-            list = inquiriesDB.SelectAll();
+            InquiriesList list = inquiriesDB.SelectAll();
 
-            Inquiries i = list.Find(item => item.Id == id);
-            return i;
+            for (int index = 0; index < list.Count; index++)
+            {
+                if (list[index].Id == id) return list[index];
+            }
+            return null;
         }
 
         protected override BaseEntity CreateModel(BaseEntity entity)
@@ -55,8 +56,8 @@ namespace ViewModel
             {
                 string sqlStr = $"Delete FROM Inquiries where id=@iid";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@iid", i.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@iid", i.Id));
             }
         }
 
@@ -70,17 +71,15 @@ namespace ViewModel
                 string sqlStr = $"Insert INTO Inquiries (UserID,CarID,Message,InquiriesDate)" +
                     $" VALUES (@UserID,@CarID,@Message,@InquiriesDate)";
 
-                command.CommandText = sqlStr;
+                cmd.CommandText = sqlStr;
 
-                command.Parameters.Add(new OleDbParameter("@UserID", i.UserID.Id));
-                command.Parameters.Add(new OleDbParameter("@CarID", i.CarID.Id));
-                command.Parameters.Add(new OleDbParameter("@Message", i.Message));
+                cmd.Parameters.Add(new OleDbParameter("@UserID", i.UserID.Id));
+                cmd.Parameters.Add(new OleDbParameter("@CarID", i.CarID.Id));
+                cmd.Parameters.Add(new OleDbParameter("@Message", i.Message));
 
                 OleDbParameter dateParam = new OleDbParameter("@InquiriesDate", OleDbType.Date);
                 dateParam.Value = i.Inquiriesdate;
-                command.Parameters.Add(dateParam);
-
-                command.Parameters.Add(new OleDbParameter("@ID", i.Id));
+                cmd.Parameters.Add(dateParam);
             }
         }
 
@@ -95,17 +94,17 @@ namespace ViewModel
                           SET UserID = ?, CarID = ?, [Message] = ?, InquiriesDate = ?
                           WHERE ID = ?";
 
-                command.CommandText = sqlStr;
+                cmd.CommandText = sqlStr;
 
-                command.Parameters.Add(new OleDbParameter("@UserID", i.UserID.Id));
-                command.Parameters.Add(new OleDbParameter("@CarID", i.CarID.Id));
-                command.Parameters.Add(new OleDbParameter("@Message", i.Message));
+                cmd.Parameters.Add(new OleDbParameter("@UserID", i.UserID.Id));
+                cmd.Parameters.Add(new OleDbParameter("@CarID", i.CarID.Id));
+                cmd.Parameters.Add(new OleDbParameter("@Message", i.Message));
 
                 OleDbParameter dateParam = new OleDbParameter("@InquiriesDate", OleDbType.Date);
                 dateParam.Value = i.Inquiriesdate;
-                command.Parameters.Add(dateParam);
+                cmd.Parameters.Add(dateParam);
 
-                command.Parameters.Add(new OleDbParameter("@ID", i.Id));
+                cmd.Parameters.Add(new OleDbParameter("@ID", i.Id));
             }
         }
 

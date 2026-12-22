@@ -10,7 +10,7 @@ namespace WebApplication1.Controllers
     public class ApiUpdate : ControllerBase
     {
         [HttpPut]
-        
+
         [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Owner")]
         public int UpdateRole(Role role)
         {
@@ -24,9 +24,13 @@ namespace WebApplication1.Controllers
         public int UpdateUsers(Users users)
         {
             UsersDB usersDB = new UsersDB();
-            var current = UsersDB.SelectById(users.Id);
+            Users? current = UsersDB.SelectById(users.Id);
             if (current == null) return 0;
-            users.Pass = string.IsNullOrWhiteSpace(users.Pass) ? current.Pass : AuthController.Hash(users.Email, users.Pass);
+            if (!string.IsNullOrEmpty(users.Pass))
+            {
+                PasswordCheck check = new PasswordCheck(users.Pass, users.Pass, users.Name, users.Email);
+                if (check.Error != null) return 0;
+            }
             usersDB.Update(users);
             int u = usersDB.SaveChanges();
             return u;
@@ -89,4 +93,3 @@ namespace WebApplication1.Controllers
         }
     }
 }
-

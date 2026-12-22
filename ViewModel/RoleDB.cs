@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Model;
@@ -22,15 +21,17 @@ namespace ViewModel
             return new Role();
         }
 
-        static private RoleList list = new RoleList();
 
-        public static Role SelectById(int id)
+        public static Role? SelectById(int id)
         {
             RoleDB roleDB = new RoleDB();
-            list = roleDB.SelectAll();
+            RoleList list = roleDB.SelectAll();
 
-            Role r = list.Find(item => item.Id == id);
-            return r;
+            for (int index = 0; index < list.Count; index++)
+            {
+                if (list[index].Id == id) return list[index];
+            }
+            return null;
         }
 
         protected override BaseEntity CreateModel(BaseEntity entity)
@@ -49,8 +50,8 @@ namespace ViewModel
             {
                 string sqlStr = $"Delete FROM Role where id=@rid";
 
-                command.CommandText = sqlStr ;
-                command.Parameters.Add(new OleDbParameter("@rid", r.Id));
+                cmd.CommandText = sqlStr ;
+                cmd.Parameters.Add(new OleDbParameter("@rid", r.Id));
             }
         }
 
@@ -60,8 +61,8 @@ namespace ViewModel
             if (r != null)
             {
                 string sqlStr = $"Insert INTO Role (RoleName) VALUES (@rName)";
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@rName", r.RoleName));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@rName", r.RoleName));
             }
         }
 
@@ -72,9 +73,9 @@ namespace ViewModel
             {
                 string sqlStr = $"UPDATE Role SET RoleName = @RoleName WHERE ID=@ID ";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@UserID", r.RoleName));
-                command.Parameters.Add(new OleDbParameter("@ID", r.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@UserID", r.RoleName));
+                cmd.Parameters.Add(new OleDbParameter("@ID", r.Id));
             }
         }
     }

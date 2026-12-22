@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -13,8 +12,20 @@ namespace Model
         private int range;
         private string chargingTime;
 
-        public int BatteryCapacity { get => batteryCapacity; set => batteryCapacity = value; }
-        public int Range { get => range; set => range = value; }
-        public string ChargingTime { get => chargingTime; set => chargingTime = value; }
+        public int BatteryCapacity
+        {
+            get { return batteryCapacity; }
+            set { batteryCapacity = value; }
+        }
+        public int Range
+        {
+            get { return range; }
+            set { range = value; }
+        }
+        public string ChargingTime
+        {
+            get { return chargingTime; }
+            set { chargingTime = value; }
+        }
     }
 }

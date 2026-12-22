@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -14,9 +13,25 @@ namespace Model
         private string message;
         private DateTime inquiriesdate;
 
-        public Users UserID { get => userID; set => userID = value; }
-        public Cars CarID { get => carID; set => carID = value; }
-        public string Message { get => message; set => message = value; }
-        public DateTime Inquiriesdate { get => inquiriesdate; set => inquiriesdate = value; }
+        public Users UserID
+        {
+            get { return userID; }
+            set { userID = value; }
+        }
+        public Cars CarID
+        {
+            get { return carID; }
+            set { carID = value; }
+        }
+        public string Message
+        {
+            get { return message; }
+            set { message = value; }
+        }
+        public DateTime Inquiriesdate
+        {
+            get { return inquiriesdate; }
+            set { inquiriesdate = value; }
+        }
     }
 }

@@ -1,8 +1,7 @@
-﻿using Model;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -23,15 +22,17 @@ namespace ViewModel
             return new Cars();
         }
 
-        static private CarsList list = new CarsList();
 
-        public static Cars SelectById(int id)
+        public static Cars? SelectById(int id)
         {
             CarsDB carsDB = new CarsDB();
-            list = carsDB.SelectAll();
+            CarsList list = carsDB.SelectAll();
 
-            Cars c = list.Find(item => item.Id == id);
-            return c;
+            for (int index = 0; index < list.Count; index++)
+            {
+                if (list[index].Id == id) return list[index];
+            }
+            return null;
         }
 
         protected override BaseEntity CreateModel(BaseEntity entity)

@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Model;
@@ -22,15 +21,17 @@ namespace ViewModel
             return new Companys();
         }
 
-        static private CompanysList list = new CompanysList();
 
-        public static Companys SelectById(int id)
+        public static Companys? SelectById(int id)
         {
             CompanysDB companysDB = new CompanysDB();
-            list = companysDB.SelectAll();
+            CompanysList list = companysDB.SelectAll();
 
-            Companys c = list.Find(item => item.Id == id);
-            return c;
+            for (int index = 0; index < list.Count; index++)
+            {
+                if (list[index].Id == id) return list[index];
+            }
+            return null;
         }
 
 
@@ -50,8 +51,8 @@ namespace ViewModel
             {
                 string sqlStr = $"Delete FROM Companys where id=@cid";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@cid", c.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@cid", c.Id));
             }
         }
 
@@ -61,11 +62,11 @@ namespace ViewModel
             if (c != null)
             {
                 string sqlStr = $"Insert INTO Companys (CompanyName) VALUES (@cName)";
-                command.CommandText = sqlStr ;
-                command.Parameters.Add(new OleDbParameter("@cName", c.CompanyName));
+                cmd.CommandText = sqlStr ;
+                cmd.Parameters.Add(new OleDbParameter("@cName", c.CompanyName));
             }
-                
-            
+
+
         }
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
@@ -75,9 +76,9 @@ namespace ViewModel
             {
                 string sqlStr = $"UPDATE Companys SET CompanyName = @CompanyName  WHERE ID=@ID ";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@CompanyName", c.CompanyName));
-                command.Parameters.Add(new OleDbParameter("@ID", c.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@CompanyName", c.CompanyName));
+                cmd.Parameters.Add(new OleDbParameter("@ID", c.Id));
             }
         }
     }

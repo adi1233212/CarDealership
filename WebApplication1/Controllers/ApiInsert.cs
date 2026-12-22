@@ -24,7 +24,8 @@ namespace WebApplication1.Controllers
         {
             UsersDB usersDB = new UsersDB();
             if (string.IsNullOrWhiteSpace(users.Pass)) return 0;
-            users.Pass = AuthController.Hash(users.Email, users.Pass);
+            PasswordCheck check = new PasswordCheck(users.Pass, users.Pass, users.Name, users.Email);
+            if (check.Error != null) return 0;
             usersDB.Insert(users);
             int u = usersDB.SaveChanges();
             return u;
@@ -89,4 +90,3 @@ namespace WebApplication1.Controllers
 
     }
 }
-

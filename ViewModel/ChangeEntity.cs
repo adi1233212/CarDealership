@@ -1,29 +1,17 @@
-﻿using Model;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Data.OleDb;
+using Model;
 
 namespace ViewModel
 {
-    public delegate void CreateSql(BaseEntity entity,OleDbCommand command);
-
+    // זוכרים באיזו טבלה לטפל ואיזה עצם לשמור.
     public class ChangeEntity
     {
-        private BaseEntity entity;
-        private CreateSql createSql;
+        public BaseDB Database { get; }
+        public BaseEntity Entity { get; }
 
-        public ChangeEntity(CreateSql createSql, BaseEntity entity)
+        public ChangeEntity(BaseDB database, BaseEntity entity)
         {
-            this.createSql = createSql;
-            this.entity = entity;
+            Database = database;
+            Entity = entity;
         }
-
-        public BaseEntity Entity { get => entity; set => entity = value; }
-        public CreateSql CreateSql { get => createSql; set => createSql = value; }
     }
-
 }
-

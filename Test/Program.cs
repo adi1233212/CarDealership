@@ -1,18 +1,24 @@
-﻿using ViewModel;
+using ViewModel;
 using Model;
-using System.Text.Json.Serialization;
 namespace Test
 {
     public class Program
     {
         static void Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--password-tests")
+            {
+                PasswordTests.Run();
+                return;
+            }
+
             Console.WriteLine("----------------Role---------------");
             RoleList roles;
             RoleDB roleDB = new RoleDB();
             roles = roleDB.SelectAll();
-            foreach (Role r in roles)
+            for (int index = 0; index < roles.Count; index++)
             {
+                Role r = roles[index];
                 Console.WriteLine($"the id is: {r.Id} the Role Name is: {r.RoleName}");
             }
             //Console.WriteLine("----------------RoleUpdate---------------");
@@ -23,7 +29,6 @@ namespace Test
             //Console.WriteLine($"{ru} rows were updated");
 
             //Console.WriteLine("----------------RoleInsert---------------");
-            //RoleDB rdb = new();
             //Role myrole = new Role() { RoleName = "Owner" };
             //rdb.Insert(myrole);
             //int ri = rdb.SaveChanges();
@@ -39,8 +44,9 @@ namespace Test
             CompanysList companys;
             CompanysDB companysDB = new CompanysDB();
             companys = companysDB.SelectAll();
-            foreach (Companys c in companys)
+            for (int index = 0; index < companys.Count; index++)
             {
+                Companys c = companys[index];
                 Console.WriteLine($"the id is: {c.Id} the Company Name: {c.CompanyName}");
                 Console.WriteLine("-------------------------------------");
 
@@ -54,7 +60,6 @@ namespace Test
             //Console.WriteLine($"{cu} rows were updated");
 
             //Console.WriteLine("----------------CompanysInsert---------------");
-            //CompanysDB cdb = new();
             //Companys myCompany = new Companys() { CompanyName = "Alfa Romeo" };
             //cdb.Insert(myCompany);
             //int ccu = cdb.SaveChanges();
@@ -70,9 +75,10 @@ namespace Test
             UsersList users;
             UsersDB usersDB = new UsersDB();
             users = usersDB.SelectAll();
-            foreach (Users u in users)
+            for (int index = 0; index < users.Count; index++)
             {
-                Console.WriteLine($"the user id is: {u.Id} the user Name: {u.Name} the user Email is: {u.Email} the user Pss is: {u.Pass} the user Role is: {u.RoleID.RoleName} is the user active: {u.IsActive}");
+                Users u = users[index];
+                Console.WriteLine($"the user id is: {u.Id} the user Name: {u.Name} the user Email is: {u.Email} the user Role is: {u.RoleID.RoleName} is the user active: {u.IsActive}");
                 Console.WriteLine("-------------------------------------");
 
             }
@@ -90,7 +96,6 @@ namespace Test
 
             //Console.WriteLine("----------------UsersInsert---------------");
 
-            //UsersDB udb = new();
             //Users myUsers = new Users() { Name = "Romeo Block", Email = "fdsf", Pass = "fsdwe", RoleID = roles[1], IsActive = true };
             //udb.Insert(myUsers);
             //int uuu = udb.SaveChanges();
@@ -120,8 +125,9 @@ namespace Test
             CarsList cars;
             CarsDB carsDB = new CarsDB();
             cars = carsDB.SelectAll();
-            foreach (Cars c in cars)
+            for (int index = 0; index < cars.Count; index++)
             {
+                Cars c = cars[index];
                 Console.WriteLine($"the car id is: {c.Id} the car Company Name: {c.Company.CompanyName} the car Model is: {c.Model} the car Price is: {c.Price} the CarYear is: {c.CarYear} the CarNumber is: {c.CarNumber} the car Ownership is: {c.OwnerShip} the Car Kilometers is: {c.Kilometers} is the car Sold? {c.IsSold}");
                 Console.WriteLine("-------------------------------------");
             }
@@ -141,7 +147,6 @@ namespace Test
             //Console.WriteLine($"{cc} rows were updated");
 
             //Console.WriteLine("----------------CarsInsert---------------");
-            //CarsDB ccdb = new();
             //Cars myCars = new Cars() { Company = companys[6], Model = "Toyota Corolla", Price = 4500, CarYear = 2021, CarNumber = "7564758", Description = "fdsfsfsd", OwnerShip = "03", Kilometers = 32421, IsSold = false };
             //ccdb.Insert(myCars);
             //int ccc = ccdb.SaveChanges();
@@ -169,8 +174,9 @@ namespace Test
             InquiriesList inquiries;
             InquiriesDB inquiriesDB = new InquiriesDB();
             inquiries = inquiriesDB.SelectAll();
-            foreach (Inquiries i in inquiries)
+            for (int index = 0; index < inquiries.Count; index++)
             {
+                Inquiries i = inquiries[index];
                 Console.WriteLine($"the user is:{i.UserID.Name},{i.UserID.Email} the car is: {i.CarID.Model},{i.CarID.Company.CompanyName},{i.CarID.Price} the massage is: {i.Message} the Inquiriesdate is: {i.Inquiriesdate.Month},{i.Inquiriesdate.Year}");
                 Console.WriteLine("-------------------------------------");
             }
@@ -197,7 +203,6 @@ namespace Test
             //    Console.WriteLine("`There are no inquiries to update or not enough companies in the list.");
             //}
             //Console.WriteLine("----------------InquiriesInsert---------------");
-            //InquiriesDB indb = new();
             //Inquiries myInquiries = new Inquiries() { UserID = users[3], CarID = cars[3], Message = "vdgvfgdf", Inquiriesdate = DateTime.Now };
             //indb.Insert(myInquiries);
             //int inn = indb.SaveChanges();
@@ -226,8 +231,9 @@ namespace Test
             FavoritesList favorites;
             FavoritesDB favoritesDB = new FavoritesDB();
             favorites = favoritesDB.SelectAll();
-            foreach (Favorites ff in favorites)
+            for (int index = 0; index < favorites.Count; index++)
             {
+                Favorites ff = favorites[index];
                 Console.WriteLine($"the user is: {ff.UserID.Id},{ff.UserID.Name},{ff.UserID.Email} the car is: {ff.CarID.Id},{ff.CarID.Model},{ff.CarID.Company},{ff.CarID.Price}");
                 Console.WriteLine("-------------------------------------");
             }
@@ -242,7 +248,6 @@ namespace Test
             //Console.WriteLine($"{f} rows were updated");
 
             //Console.WriteLine("----------------FavoritesInsert---------------");
-            //FavoritesDB fdb = new();
             //Favorites myFavorites = new Favorites() { UserID = users[3], CarID = cars[3] };
             //fdb.Insert(myFavorites);
             //int fff = fdb.SaveChanges();
@@ -265,8 +270,9 @@ namespace Test
             CarImagesList carImages;
             CarImagesDB carImagesDB = new CarImagesDB();
             carImages = carImagesDB.SelectAll();
-            foreach (CarImages ci in carImages)
+            for (int index = 0; index < carImages.Count; index++)
             {
+                CarImages ci = carImages[index];
                 Console.WriteLine($"the car is: {ci.CarID.Id},{ci.CarID.Model},{ci.CarID.Company},{ci.CarID.Price} and the car pic: {ci.ImageURL}");
                 Console.WriteLine("-------------------------------------");
             }
@@ -324,8 +330,9 @@ namespace Test
             ElectricCarsList electricCars;
             ElectricCarsDB electricCarsDB = new ElectricCarsDB();
             electricCars = electricCarsDB.SelectAll();
-            foreach (ElectricCars ec in electricCars)
+            for (int index = 0; index < electricCars.Count; index++)
             {
+                ElectricCars ec = electricCars[index];
                 Console.WriteLine($"the car is: {ec.Company.CompanyName},{ec.Model} the BatteryCapacity is: {ec.BatteryCapacity} the Range is: {ec.Range} the ChargingTimeInHours is: {ec.ChargingTime}");
                 Console.WriteLine("-------------------------------------");
             }
@@ -341,7 +348,6 @@ namespace Test
             //Console.WriteLine($"{ecc} rows were updated");
 
             //Console.WriteLine("----------------ElectircCarsInsert---------------");
-            //ElectricCarsDB ecdb = new();
             //ElectricCars myElectricCars = new ElectricCars() { Company = companys[3], Model = "fsdfsdh", Price = 150000, CarYear = 2025, CarNumber = "12345678", Description = "Electric car", OwnerShip = "00", Kilometers = 0, IsSold = false, BatteryCapacity = 324, Range = 332, ChargingTime = "32" };
             //ecdb.Insert(myElectricCars);
             //int cee = ecdb.SaveChanges();
@@ -370,8 +376,9 @@ namespace Test
             SalesList sales;
             SalesDB salesDB = new SalesDB();
             sales = salesDB.SelectAll();
-            foreach (Sales s in sales)
+            for (int index = 0; index < sales.Count; index++)
             {
+                Sales s = sales[index];
                 Console.WriteLine($"the car is: {s.Company.CompanyName},{s.Model} the SalePrice is: {s.SalePrice} the SaleDate is: {s.SaleDate.Day}/{s.SaleDate.Month}/{s.SaleDate.Year}");
                 Console.WriteLine("-------------------------------------");
             }
@@ -386,7 +393,6 @@ namespace Test
             //Console.WriteLine($"{ss} rows were updated");
 
             //Console.WriteLine("----------------SaleInsert---------------");
-            //SalesDB sidb = new();
             //Sales mySales = new Sales() { Company = companys[3], Model = "fsdfsdh", Price = 150000, CarYear = 2025, CarNumber = "12345678", Description = "Electric car", OwnerShip = "01", Kilometers = 4567, IsSold = true, SaleDate = DateTime.Now, SalePrice = 31241 };
             //sidb.Insert(mySales);
             //int ssc = sidb.SaveChanges();
@@ -414,5 +420,3 @@ namespace Test
         }
     }
 }
-
-

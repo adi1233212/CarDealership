@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Model;
@@ -10,7 +9,7 @@ namespace ViewModel
 {
     public class ElectricCarsDB : CarsDB
     {
-        public ElectricCarsList SelectAll()
+        public new ElectricCarsList SelectAll()
         {
             command.CommandText = $"SELECT Cars.Id, Cars.Company, Cars.Model, Cars.Price," +
                 $" Cars.CarYear, Cars.CarNumber, Cars.Description, Cars.Ownership, " +
@@ -27,7 +26,6 @@ namespace ViewModel
             return new ElectricCars();
         }
 
-        static private ElectricCarsList list = new ElectricCarsList();
 
         protected override BaseEntity CreateModel(BaseEntity entity)
 
@@ -45,24 +43,23 @@ namespace ViewModel
             ElectricCars ec = entity as ElectricCars;
             if (ec != null)
             {
-                string sqlStr = $"UPDATE ElectricCars SET BatteryCapacity = @BatteryCapacity , Range = @Range , ChargingTime = @ChargingTime WHERE ID=@ID";
+                string sqlStr = $"UPDATE ElectricCars SET BatteryCapacity = @BatteryCapacity , [Range] = @Range , ChargingTime = @ChargingTime WHERE ID=@ID";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@OwnerShip", ec.OwnerShip));
-                command.Parameters.Add(new OleDbParameter("@Kilometers", ec.Kilometers));
-                command.Parameters.Add(new OleDbParameter("@BatteryCapacity", ec.BatteryCapacity));
-                command.Parameters.Add(new OleDbParameter("@Range", ec.Range));
-                command.Parameters.Add(new OleDbParameter("@ChargingTime", ec.ChargingTime));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@BatteryCapacity", ec.BatteryCapacity));
+                cmd.Parameters.Add(new OleDbParameter("@Range", ec.Range));
+                cmd.Parameters.Add(new OleDbParameter("@ChargingTime", ec.ChargingTime));
+                cmd.Parameters.Add(new OleDbParameter("@ID", ec.Id));
             }
         }
 
         public override void Update(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                updated.Add(new ChangeEntity(this.CreateUpdatedSQL, entity));
-                updated.Add(new ChangeEntity(base.CreateUpdatedSQL, entity));
+                updated.Add(new ChangeEntity(this, entity));
+                updated.Add(new ChangeEntity(new CarsDB(), entity));
             }
         }
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
@@ -84,15 +81,12 @@ namespace ViewModel
             }
         }
 
-
-
-
         public override void Insert(BaseEntity entity)
         {
-            BaseEntity reqEntity = this.NewEntity();
-
-                inserted.Add(new ChangeEntity(base.CreateInsertdSQL, entity));
-                inserted.Add(new ChangeEntity(this.CreateInsertdSQL, entity));
+            // מוסיפים קודם רכב רגיל ואחר כך את הפרטים המיוחדים עם אותו מזהה.
+            if (entity == null || entity.GetType() != NewEntity().GetType()) return;
+            inserted.Add(new ChangeEntity(new CarsDB(), entity));
+            inserted.Add(new ChangeEntity(this, entity));
         }
 
         protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
@@ -102,20 +96,20 @@ namespace ViewModel
             {
                 string sqlStr = $"DELETE FROM ElectricCars where id=@ecid";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@ecid", ec.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@ecid", ec.Id));
             }
 
 
         }
 
-        public virtual void Delete(BaseEntity entity)
+        public override void Delete(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                deleted.Add(new ChangeEntity(this.CreateDeletedSQL, entity));
-                deleted.Add(new ChangeEntity(base.CreateDeletedSQL, entity));
+                deleted.Add(new ChangeEntity(this, entity));
+                deleted.Add(new ChangeEntity(new CarsDB(), entity));
             }
         }
 

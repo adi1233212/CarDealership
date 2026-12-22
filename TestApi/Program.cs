@@ -1,6 +1,5 @@
-﻿using Service;
+using Service;
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Model;
 
@@ -10,6 +9,12 @@ namespace TestApi
     {
         public static async Task Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--password-tests")
+            {
+                await PasswordApiTests.Run();
+                return;
+            }
+
             Console.WriteLine("TestApi Started");
             Console.WriteLine("Press Enter when the server is ready");
 
@@ -27,8 +32,9 @@ namespace TestApi
 
                 RoleList roles = await rentCarApi.GetAllRole();
 
-                foreach (Role r in roles)
+                for (int index = 0; index < roles.Count; index++)
                 {
+                    Role r = roles[index];
                     Console.WriteLine(r.Id + " " + r.RoleName);
                 }
 
@@ -45,8 +51,21 @@ namespace TestApi
 
                 roles = await rentCarApi.GetAllRole();
 
-                myRole = roles.Single(
-                    r => r.RoleName == "TestRole" + test);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < roles.Count; index++)
+                    {
+                        Role r = roles[index];
+                        if (r.RoleName == "TestRole" + test)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in roles");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in roles");
+                    myRole = roles[match];
+                }
 
                 Console.WriteLine("Count: " + roles.Count);
 
@@ -58,7 +77,21 @@ namespace TestApi
 
                 roles = await rentCarApi.GetAllRole();
 
-                myRole = roles.Single(r => r.Id == myRole.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < roles.Count; index++)
+                    {
+                        Role r = roles[index];
+                        if (r.Id == myRole.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in roles");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in roles");
+                    myRole = roles[match];
+                }
 
                 Console.WriteLine(myRole.RoleName);
 
@@ -67,8 +100,9 @@ namespace TestApi
 
                 CompanysList companys = await rentCarApi.GetAllCompanys();
 
-                foreach (Companys c in companys)
+                for (int index = 0; index < companys.Count; index++)
                 {
+                    Companys c = companys[index];
                     Console.WriteLine(c.Id + " " + c.CompanyName);
                 }
 
@@ -85,7 +119,21 @@ namespace TestApi
 
                 companys = await rentCarApi.GetAllCompanys();
 
-                myCompany = companys.Single(c => c.CompanyName == "TestCompany" + test);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < companys.Count; index++)
+                    {
+                        Companys c = companys[index];
+                        if (c.CompanyName == "TestCompany" + test)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in companys");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in companys");
+                    myCompany = companys[match];
+                }
 
                 Console.WriteLine("Count: " + companys.Count);
 
@@ -97,7 +145,21 @@ namespace TestApi
 
                 companys = await rentCarApi.GetAllCompanys();
 
-                myCompany = companys.Single(c => c.Id == myCompany.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < companys.Count; index++)
+                    {
+                        Companys c = companys[index];
+                        if (c.Id == myCompany.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in companys");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in companys");
+                    myCompany = companys[match];
+                }
 
                 Console.WriteLine(myCompany.CompanyName);
 
@@ -106,8 +168,9 @@ namespace TestApi
 
                 UsersList users = await rentCarApi.GetAllUsers();
 
-                foreach (Users u in users)
+                for (int index = 0; index < users.Count; index++)
                 {
+                    Users u = users[index];
                     Console.WriteLine(u.Id + " " + u.Name);
                 }
 
@@ -119,7 +182,7 @@ namespace TestApi
                 {
                     Name = "Test User",
                     Email = test + "@example.com",
-                    Pass = "Test1234",
+                    Pass = Guid.NewGuid().ToString("N"),
                     RoleID = myRole,
                     IsActive = true
                 };
@@ -128,7 +191,21 @@ namespace TestApi
 
                 users = await rentCarApi.GetAllUsers();
 
-                myUser = users.Single(u => u.Email == test + "@example.com");
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < users.Count; index++)
+                    {
+                        Users u = users[index];
+                        if (u.Email == test + "@example.com")
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in users");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in users");
+                    myUser = users[match];
+                }
 
                 Console.WriteLine("Count: " + users.Count);
 
@@ -140,7 +217,21 @@ namespace TestApi
 
                 users = await rentCarApi.GetAllUsers();
 
-                myUser = users.Single(u => u.Id == myUser.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < users.Count; index++)
+                    {
+                        Users u = users[index];
+                        if (u.Id == myUser.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in users");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in users");
+                    myUser = users[match];
+                }
 
                 Console.WriteLine(myUser.Name);
 
@@ -149,8 +240,9 @@ namespace TestApi
 
                 CarsList cars = await rentCarApi.GetAllCar();
 
-                foreach (Cars c in cars)
+                for (int index = 0; index < cars.Count; index++)
                 {
+                    Cars c = cars[index];
                     Console.WriteLine(c.Id + " " + c.Model);
                 }
 
@@ -175,7 +267,21 @@ namespace TestApi
 
                 cars = await rentCarApi.GetAllCar();
 
-                myCar = cars.Single(c => c.CarNumber == number.ToString());
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < cars.Count; index++)
+                    {
+                        Cars c = cars[index];
+                        if (c.CarNumber == number.ToString())
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in cars");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in cars");
+                    myCar = cars[match];
+                }
 
                 Console.WriteLine("Count: " + cars.Count);
 
@@ -187,7 +293,21 @@ namespace TestApi
 
                 cars = await rentCarApi.GetAllCar();
 
-                myCar = cars.Single(c => c.Id == myCar.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < cars.Count; index++)
+                    {
+                        Cars c = cars[index];
+                        if (c.Id == myCar.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in cars");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in cars");
+                    myCar = cars[match];
+                }
 
                 Console.WriteLine(myCar.Price);
 
@@ -209,8 +329,21 @@ namespace TestApi
 
                 cars = await rentCarApi.GetAllCar();
 
-                secondCar = cars.Single(
-                    c => c.CarNumber == (number + 1).ToString());
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < cars.Count; index++)
+                    {
+                        Cars c = cars[index];
+                        if (c.CarNumber == (number + 1).ToString())
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in cars");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in cars");
+                    secondCar = cars[match];
+                }
 
 
                 Console.WriteLine("---------- CarImages GET ----------");
@@ -218,8 +351,9 @@ namespace TestApi
                 CarImagesList carImages =
                     await rentCarApi.GetAllCarImages();
 
-                foreach (CarImages ci in carImages)
+                for (int index = 0; index < carImages.Count; index++)
                 {
+                    CarImages ci = carImages[index];
                     Console.WriteLine(ci.Id + " " + ci.ImageURL);
                 }
 
@@ -237,8 +371,21 @@ namespace TestApi
 
                 carImages = await rentCarApi.GetAllCarImages();
 
-                myImage = carImages.Single(
-                    ci => ci.ImageURL == "https://example.com/" + test + ".jpg");
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < carImages.Count; index++)
+                    {
+                        CarImages ci = carImages[index];
+                        if (ci.ImageURL == "https://example.com/" + test + ".jpg")
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in carImages");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in carImages");
+                    myImage = carImages[match];
+                }
 
                 Console.WriteLine("Count: " + carImages.Count);
 
@@ -250,18 +397,31 @@ namespace TestApi
 
                 carImages = await rentCarApi.GetAllCarImages();
 
-                myImage = carImages.Single(ci => ci.Id == myImage.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < carImages.Count; index++)
+                    {
+                        CarImages ci = carImages[index];
+                        if (ci.Id == myImage.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in carImages");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in carImages");
+                    myImage = carImages[match];
+                }
 
                 Console.WriteLine(myImage.ImageURL);
-
-
 
                 Console.WriteLine("---------- Favorites GET ----------");
 
                 FavoritesList favorites =await rentCarApi.GetAllFavorites();
 
-                foreach (Favorites f in favorites)
+                for (int index = 0; index < favorites.Count; index++)
                 {
+                    Favorites f = favorites[index];
                     Console.WriteLine(f.Id);
                 }
 
@@ -280,7 +440,21 @@ namespace TestApi
 
                 favorites = await rentCarApi.GetAllFavorites();
 
-                myFavorite = favorites.Single(f => f.UserID.Id == myUser.Id && f.CarID.Id == myCar.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < favorites.Count; index++)
+                    {
+                        Favorites f = favorites[index];
+                        if (f.UserID.Id == myUser.Id && f.CarID.Id == myCar.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in favorites");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in favorites");
+                    myFavorite = favorites[match];
+                }
 
                 Console.WriteLine("Count: " + favorites.Count);
 
@@ -292,7 +466,21 @@ namespace TestApi
 
                 favorites = await rentCarApi.GetAllFavorites();
 
-                myFavorite = favorites.Single(f => f.Id == myFavorite.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < favorites.Count; index++)
+                    {
+                        Favorites f = favorites[index];
+                        if (f.Id == myFavorite.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in favorites");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in favorites");
+                    myFavorite = favorites[match];
+                }
 
                 Console.WriteLine(myFavorite.CarID.Id);
 
@@ -301,8 +489,9 @@ namespace TestApi
 
                 InquiriesList inquiries =await rentCarApi.GetAllInquiries();
 
-                foreach (Inquiries i in inquiries)
+                for (int index = 0; index < inquiries.Count; index++)
                 {
+                    Inquiries i = inquiries[index];
                     Console.WriteLine(i.Id + " " + i.Message);
                 }
 
@@ -322,7 +511,21 @@ namespace TestApi
 
                 inquiries = await rentCarApi.GetAllInquiries();
 
-                myInquiry = inquiries.Single(i => i.Message == "Test Message " + test);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < inquiries.Count; index++)
+                    {
+                        Inquiries i = inquiries[index];
+                        if (i.Message == "Test Message " + test)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in inquiries");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in inquiries");
+                    myInquiry = inquiries[match];
+                }
 
                 Console.WriteLine("Count: " + inquiries.Count);
 
@@ -334,7 +537,21 @@ namespace TestApi
 
                 inquiries = await rentCarApi.GetAllInquiries();
 
-                myInquiry = inquiries.Single(i => i.Id == myInquiry.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < inquiries.Count; index++)
+                    {
+                        Inquiries i = inquiries[index];
+                        if (i.Id == myInquiry.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in inquiries");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in inquiries");
+                    myInquiry = inquiries[match];
+                }
 
                 Console.WriteLine(myInquiry.Message);
 
@@ -343,8 +560,9 @@ namespace TestApi
 
                 ElectricCarsList electricCars = await rentCarApi.GetAllElectricCars();
 
-                foreach (ElectricCars ec in electricCars)
+                for (int index = 0; index < electricCars.Count; index++)
                 {
+                    ElectricCars ec = electricCars[index];
                     Console.WriteLine(ec.Id + " " + ec.Model);
                 }
 
@@ -372,7 +590,21 @@ namespace TestApi
 
                 electricCars = await rentCarApi.GetAllElectricCars();
 
-                myElectricCar = electricCars.Single(ec => ec.CarNumber == (number + 2).ToString());
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < electricCars.Count; index++)
+                    {
+                        ElectricCars ec = electricCars[index];
+                        if (ec.CarNumber == (number + 2).ToString())
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in electricCars");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in electricCars");
+                    myElectricCar = electricCars[match];
+                }
 
                 Console.WriteLine("Count: " + electricCars.Count);
 
@@ -384,7 +616,21 @@ namespace TestApi
 
                 electricCars = await rentCarApi.GetAllElectricCars();
 
-                myElectricCar = electricCars.Single(ec => ec.Id == myElectricCar.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < electricCars.Count; index++)
+                    {
+                        ElectricCars ec = electricCars[index];
+                        if (ec.Id == myElectricCar.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in electricCars");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in electricCars");
+                    myElectricCar = electricCars[match];
+                }
 
                 Console.WriteLine(myElectricCar.Range);
 
@@ -392,15 +638,13 @@ namespace TestApi
 
                 SalesList sales = await rentCarApi.GetAllSale();
 
-                foreach (Sales s in sales)
+                for (int index = 0; index < sales.Count; index++)
                 {
+                    Sales s = sales[index];
                     Console.WriteLine(s.Id + " " + s.SalePrice);
                 }
 
                 Console.WriteLine("Count: " + sales.Count);
-            
-
-
 
                 Console.WriteLine("---------- Sales INSERT ----------");
 
@@ -423,7 +667,21 @@ namespace TestApi
 
                 sales = await rentCarApi.GetAllSale();
 
-                mySale = sales.Single(s => s.CarNumber == (number + 3).ToString());
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < sales.Count; index++)
+                    {
+                        Sales s = sales[index];
+                        if (s.CarNumber == (number + 3).ToString())
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in sales");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in sales");
+                    mySale = sales[match];
+                }
 
                 Console.WriteLine("Count: " + sales.Count);
 
@@ -435,7 +693,21 @@ namespace TestApi
 
                 sales = await rentCarApi.GetAllSale();
 
-                mySale = sales.Single(s => s.Id == mySale.Id);
+                {
+                    // הבדיקה מצליחה רק אם נמצאה שורה אחת מתאימה.
+                    int match = -1;
+                    for (int index = 0; index < sales.Count; index++)
+                    {
+                        Sales s = sales[index];
+                        if (s.Id == mySale.Id)
+                        {
+                            if (match != -1) throw new InvalidOperationException("Duplicate in sales");
+                            match = index;
+                        }
+                    }
+                    if (match == -1) throw new InvalidOperationException("Missing in sales");
+                    mySale = sales[match];
+                }
 
                 Console.WriteLine(mySale.SalePrice);
 
@@ -451,7 +723,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + favorites.Count);
 
-                Console.WriteLine("Deleted: " + !favorites.Any(f => f.Id == myFavorite.Id));
+                bool favoritesDeleted = true;
+                for (int index = 0; index < favorites.Count; index++)
+                {
+                    Favorites f = favorites[index];
+                    if (f.Id == myFavorite.Id) favoritesDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + favoritesDeleted);
 
 
                 Console.WriteLine("---------- Inquiries DELETE ----------");
@@ -462,7 +740,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + inquiries.Count);
 
-                Console.WriteLine("Deleted: " + !inquiries.Any(i => i.Id == myInquiry.Id));
+                bool inquiriesDeleted = true;
+                for (int index = 0; index < inquiries.Count; index++)
+                {
+                    Inquiries i = inquiries[index];
+                    if (i.Id == myInquiry.Id) inquiriesDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + inquiriesDeleted);
 
 
                 Console.WriteLine("---------- CarImages DELETE ----------");
@@ -473,7 +757,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + carImages.Count);
 
-                Console.WriteLine("Deleted: " + !carImages.Any(ci => ci.Id == myImage.Id));
+                bool carImagesDeleted = true;
+                for (int index = 0; index < carImages.Count; index++)
+                {
+                    CarImages ci = carImages[index];
+                    if (ci.Id == myImage.Id) carImagesDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + carImagesDeleted);
 
 
                 Console.WriteLine("---------- Sales DELETE ----------");
@@ -484,7 +774,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + sales.Count);
 
-                Console.WriteLine("Deleted: " + !sales.Any(s => s.Id == mySale.Id));
+                bool salesDeleted = true;
+                for (int index = 0; index < sales.Count; index++)
+                {
+                    Sales s = sales[index];
+                    if (s.Id == mySale.Id) salesDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + salesDeleted);
 
 
                 Console.WriteLine("---------- ElectricCars DELETE ----------");
@@ -495,7 +791,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + electricCars.Count);
 
-                Console.WriteLine("Deleted: " + !electricCars.Any(ec => ec.Id == myElectricCar.Id));
+                bool electricCarsDeleted = true;
+                for (int index = 0; index < electricCars.Count; index++)
+                {
+                    ElectricCars ec = electricCars[index];
+                    if (ec.Id == myElectricCar.Id) electricCarsDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + electricCarsDeleted);
 
 
                 Console.WriteLine("---------- Cars DELETE ----------");
@@ -508,9 +810,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + cars.Count);
 
-                Console.WriteLine("Deleted: " +
-                    !cars.Any(c => c.Id == myCar.Id ||
-                                   c.Id == secondCar.Id));
+                bool carsDeleted = true;
+                for (int index = 0; index < cars.Count; index++)
+                {
+                    Cars c = cars[index];
+                    if (c.Id == myCar.Id || c.Id == secondCar.Id) carsDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + carsDeleted);
 
 
                 Console.WriteLine("---------- Users DELETE ----------");
@@ -521,7 +827,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + users.Count);
 
-                Console.WriteLine("Deleted: " + !users.Any(u => u.Id == myUser.Id));
+                bool usersDeleted = true;
+                for (int index = 0; index < users.Count; index++)
+                {
+                    Users u = users[index];
+                    if (u.Id == myUser.Id) usersDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + usersDeleted);
 
 
                 Console.WriteLine("---------- Companys DELETE ----------");
@@ -532,7 +844,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + companys.Count);
 
-                Console.WriteLine("Deleted: " + !companys.Any(c => c.Id == myCompany.Id));
+                bool companysDeleted = true;
+                for (int index = 0; index < companys.Count; index++)
+                {
+                    Companys c = companys[index];
+                    if (c.Id == myCompany.Id) companysDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + companysDeleted);
 
 
                 Console.WriteLine("---------- Role DELETE ----------");
@@ -543,7 +861,13 @@ namespace TestApi
 
                 Console.WriteLine("Count: " + roles.Count);
 
-                Console.WriteLine("Deleted: " + !roles.Any(r => r.Id == myRole.Id));
+                bool rolesDeleted = true;
+                for (int index = 0; index < roles.Count; index++)
+                {
+                    Role r = roles[index];
+                    if (r.Id == myRole.Id) rolesDeleted = false;
+                }
+                Console.WriteLine("Deleted: " + rolesDeleted);
 
             }
             catch (Exception ex)

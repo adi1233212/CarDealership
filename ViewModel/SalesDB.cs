@@ -1,9 +1,7 @@
-﻿using Model;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
-using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,7 +9,7 @@ namespace ViewModel
 {
     public class SalesDB : CarsDB
     {
-        public SalesList SelectAll()
+        public new SalesList SelectAll()
         {
             command.CommandText = $"SELECT Cars.Id, Cars.Company, Cars.Model, Cars.Price," +
                 $" Cars.CarYear, Cars.CarNumber, Cars.Description, Cars.Ownership, Cars.Kilometers," +
@@ -27,7 +25,15 @@ namespace ViewModel
             return new Sales();
         }
 
-        static private SalesList list = new SalesList();
+
+        protected override BaseEntity CreateModel(BaseEntity entity)
+        {
+            // מחלקת האב קוראת את פרטי הרכב. כאן מוסיפים את פרטי המכירה.
+            Sales sale = (Sales)base.CreateModel(entity);
+            if (reader["SalePrice"] != DBNull.Value) sale.SalePrice = Convert.ToInt32(reader["SalePrice"]);
+            if (reader["SaleDate"] != DBNull.Value) sale.SaleDate = Convert.ToDateTime(reader["SaleDate"]);
+            return sale;
+        }
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
@@ -53,10 +59,10 @@ namespace ViewModel
         public override void Update(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                updated.Add(new ChangeEntity(this.CreateUpdatedSQL, entity));
-                updated.Add(new ChangeEntity(base.CreateUpdatedSQL, entity));
+                updated.Add(new ChangeEntity(this, entity));
+                updated.Add(new ChangeEntity(new CarsDB(), entity));
             }
         }
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
@@ -80,10 +86,10 @@ namespace ViewModel
         }
         public override void Insert(BaseEntity entity)
         {
-            BaseEntity reqEntity = this.NewEntity();
-
-            inserted.Add(new ChangeEntity(base.CreateInsertdSQL, entity));
-            inserted.Add(new ChangeEntity(this.CreateInsertdSQL, entity));
+            // מוסיפים קודם רכב רגיל ואחר כך את הפרטים המיוחדים עם אותו מזהה.
+            if (entity == null || entity.GetType() != NewEntity().GetType()) return;
+            inserted.Add(new ChangeEntity(new CarsDB(), entity));
+            inserted.Add(new ChangeEntity(this, entity));
         }
         protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
         {
@@ -92,31 +98,22 @@ namespace ViewModel
             {
                 string sqlStr = $"DELETE FROM Sales where id=@sid";
 
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@sid", s.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@sid", s.Id));
             }
 
 
         }
 
-        public virtual void Delete(BaseEntity entity)
+        public override void Delete(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                deleted.Add(new ChangeEntity(this.CreateDeletedSQL, entity));
-                deleted.Add(new ChangeEntity(base.CreateDeletedSQL, entity));
+                deleted.Add(new ChangeEntity(this, entity));
+                deleted.Add(new ChangeEntity(new CarsDB(), entity));
             }
         }
-
-
-
-
-
-
-
-
-
 
     }
 }

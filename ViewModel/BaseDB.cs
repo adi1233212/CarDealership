@@ -1,9 +1,8 @@
-﻿using Model;
+using Model;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.OleDb;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -12,48 +11,27 @@ namespace ViewModel
     public abstract class BaseDB
     {
 
-       //protected static string connectionString = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=C:\\Users\\nirgo\\source\\repos\\Model\\ViewModel\\ExampleProject.accdb";
-        //C:\Users\User\source\repos\CarDealership\ViewModel\CarDealershipDataBase.accdb
-
-        protected static string connectionString = @"Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + System.IO.Path.GetFullPath(System.Reflection.Assembly.GetExecutingAssembly().Location
-        + "/../../../../../ViewModel/CarDealershipDataBase.accdb");
-
-
+        // גם השרת וגם תוכנית הבדיקות ניגשים לאותו קובץ מתוך תיקיית ההרצה.
+        protected static string connectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" +
+            System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory,
+                "../../../../ViewModel/CarDealershipDataBase.accdb"));
 
         protected static OleDbConnection connection;
         protected OleDbCommand command;
         protected OleDbDataReader reader;
-        ////public static string Path()
-        ////{
-        ////    String[] args = Environment.GetCommandLineArgs();
-        ////    string s;
-        ////    if (args.Length == 1)
-        ////    {
-        ////        s = args[0];
-        ////    }
-        ////    else
-        ////    {
-        ////        s = args[1];
-        ////        s = s.Replace("/service:", "");
-        ////    }
-        ////    string[] st = s.Split('\\');
-        ////    int x = st.Length - 6;
-        ////    st[x] = "VViewModel";
-        ////    Array.Resize(ref st, x + 1);
-        ////    string str = String.Join('\\', st);
-        ////    return str;
-        ////}
+
         public BaseDB()
         {
 
-            connection ??= new OleDbConnection(connectionString);
+            if (connection == null)
+            {
+                connection = new OleDbConnection(connectionString);
+            }
             command = new OleDbCommand();
             command.Connection = connection;
         }
 
         public abstract BaseEntity NewEntity();
-
-
 
         protected List<BaseEntity> Select()
         {
@@ -88,8 +66,6 @@ namespace ViewModel
             return list;
         }
 
-
-
         protected virtual BaseEntity CreateModel(BaseEntity entity)
         {
             entity.Id = (int)reader["id"];
@@ -104,9 +80,9 @@ namespace ViewModel
         public virtual void Delete(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                deleted.Add(new ChangeEntity(this.CreateDeletedSQL, entity));
+                deleted.Add(new ChangeEntity(this, entity));
             }
         }
 
@@ -117,9 +93,9 @@ namespace ViewModel
         public virtual void Insert(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                inserted.Add(new ChangeEntity(this.CreateInsertdSQL, entity));
+                inserted.Add(new ChangeEntity(this, entity));
             }
         }
 
@@ -130,16 +106,16 @@ namespace ViewModel
         public virtual void Update(BaseEntity entity)
         {
             BaseEntity reqEntity = this.NewEntity();
-            if (entity != null & entity.GetType() == reqEntity.GetType())
+            if (entity != null && entity.GetType() == reqEntity.GetType())
             {
-                updated.Add(new ChangeEntity(this.CreateUpdatedSQL, entity));
+                updated.Add(new ChangeEntity(this, entity));
             }
         }
 
 
         public int SaveChanges()
         {
-            OleDbTransaction trans = null;
+            OleDbTransaction? trans = null;
             int records_affected = 0;
 
             try
@@ -154,36 +130,43 @@ namespace ViewModel
                 trans = connection.BeginTransaction();
                 command.Transaction = trans;
 
-                foreach (var entity in inserted)
+                for (int i = 0; i < inserted.Count; i++)
                 {
+                    ChangeEntity change = inserted[i];
                     command.Parameters.Clear();
-                    entity.CreateSql(entity.Entity, command); //cmd.CommandText = CreateInsertSQL(entity.Entity);
-                    records_affected += command.ExecuteNonQuery();
+                    change.Database.CreateInsertdSQL(change.Entity, command);
+                    records_affected = records_affected + command.ExecuteNonQuery();
 
-                    command.CommandText = "Select @@Identity";
-                    entity.Entity.Id = (int)command.ExecuteScalar();
+                    // בטבלת ההמשך שומרים את המספר שכבר התקבל מטבלת הרכבים.
+                    if (!(change.Database is ElectricCarsDB) && !(change.Database is SalesDB))
+                    {
+                        command.CommandText = "Select @@Identity";
+                        change.Entity.Id = (int)command.ExecuteScalar();
+                    }
                 }
 
-                foreach (var entity in updated)
+                for (int i = 0; i < updated.Count; i++)
                 {
+                    ChangeEntity change = updated[i];
                     command.Parameters.Clear();
-                    entity.CreateSql(entity.Entity, command);        //cmd.CommandText = CreateUpdateSQL(entity.Entity);
-                    records_affected += command.ExecuteNonQuery();
+                    change.Database.CreateUpdatedSQL(change.Entity, command);
+                    records_affected = records_affected + command.ExecuteNonQuery();
                 }
 
-                foreach (var entity in deleted)
+                for (int i = 0; i < deleted.Count; i++)
                 {
+                    ChangeEntity change = deleted[i];
                     command.Parameters.Clear();
-                    entity.CreateSql(entity.Entity, command);
+                    change.Database.CreateDeletedSQL(change.Entity, command);
 
-                    records_affected += command.ExecuteNonQuery();
+                    records_affected = records_affected + command.ExecuteNonQuery();
                 }
 
                 trans.Commit();
             }
             catch (Exception ex)
             {
-                trans.Rollback();
+                if (trans != null) trans.Rollback();
                 throw new Exception(ex.Message + "\n SQL:" + command.CommandText);
             }
             finally
@@ -203,4 +186,3 @@ namespace ViewModel
 
     }
 }
-
