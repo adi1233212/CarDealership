@@ -82,7 +82,7 @@ namespace ViewModel
         private string CheckedHash(Users user)
         {
             PasswordCheck check = new PasswordCheck(user.Pass, user.Pass, user.Name, user.Email);
-            if (check.Error != null) throw new ArgumentException(check.Error);
+            if (check.Error.Length > 0) throw new ArgumentException(check.Error);
             return PasswordStorage.Hash(user.Email, user.Pass);
         }
 

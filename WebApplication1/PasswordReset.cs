@@ -171,7 +171,7 @@ public class PasswordReset : BackgroundService
             return invalid;
         PasswordCheck check = new PasswordCheck(request.Password, request.ConfirmPassword,
             found.User.Name, request.Email);
-        if (check.Error != null) return new AccountResult(check.Error);
+        if (check.Error.Length > 0) return new AccountResult(check.Error);
         string hash = PasswordStorage.Hash(request.Email, request.Password);
         lock (gate)
         {

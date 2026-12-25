@@ -7,7 +7,7 @@ public class PasswordCheck
     public bool NotPersonal { get; private set; }
     public bool Match { get; private set; }
     public int Strength { get; private set; }
-    public string? Error { get; private set; }
+    public string Error { get; private set; } = "";
 
     public PasswordCheck(string password, string confirmation, string name, string email)
     {

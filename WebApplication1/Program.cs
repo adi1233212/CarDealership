@@ -73,11 +73,13 @@ public class Program
 
     private static void HidePassword(JsonTypeInfo type)
     {
-        if (type.Type != typeof(Users)) return;
-        for (int i = 0; i < type.Properties.Count; i++)
+        if (type.Type == typeof(Users))
         {
-            if (type.Properties[i].Name.Equals("Pass", StringComparison.OrdinalIgnoreCase))
-                type.Properties[i].ShouldSerialize = SkipPassword;
+            for (int i = 0; i < type.Properties.Count; i++)
+            {
+                if (type.Properties[i].Name.Equals("Pass", StringComparison.OrdinalIgnoreCase))
+                    type.Properties[i].ShouldSerialize = SkipPassword;
+            }
         }
     }
 
@@ -175,8 +177,10 @@ public class Program
             path.StartsWithSegments("/api/ApiUpdate/UpdateUsers")))
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
-            return;
         }
-        await next(context);
+        else
+        {
+            await next(context);
+        }
     }
 }

@@ -29,7 +29,7 @@ namespace WebApplication1.Controllers
             if (!string.IsNullOrEmpty(users.Pass))
             {
                 PasswordCheck check = new PasswordCheck(users.Pass, users.Pass, users.Name, users.Email);
-                if (check.Error != null) return 0;
+                if (check.Error.Length > 0) return 0;
             }
             usersDB.Update(users);
             int u = usersDB.SaveChanges();

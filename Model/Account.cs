@@ -7,7 +7,8 @@ public class EmailRequest
 {
     public string Email { get; set; } = "";
 
-    public virtual string? Validate()
+    // אם הנתונים תקינים מחזירים מחרוזת ריקה. אחרת מחזירים הודעת שגיאה.
+    public virtual string Validate()
     {
         if (string.IsNullOrWhiteSpace(Email)) return "יש להזין כתובת דוא״ל";
         Email = Email.Trim().ToLowerInvariant();
@@ -23,7 +24,7 @@ public class EmailRequest
         if (Uri.CheckHostName(address.Host) != UriHostNameType.Dns) return error;
         if (address.User.Contains("..") || address.User.StartsWith('.') || address.User.EndsWith('.'))
             return error;
-        return null;
+        return "";
     }
 }
 
@@ -31,14 +32,14 @@ public class LoginRequest : EmailRequest
 {
     public string Password { get; set; } = "";
 
-    public override string? Validate()
+    public override string Validate()
     {
-        string? error = base.Validate();
-        if (error != null) return error;
+        string error = base.Validate();
+        if (error.Length > 0) return error;
         // לא חוסמים משתמש ותיק רק כי הסיסמה הישנה קצרה.
         if (string.IsNullOrWhiteSpace(Password)) return "יש להזין סיסמה";
         if (Password.Length > 128) return "הסיסמה יכולה להכיל עד 128 תווים";
-        return null;
+        return "";
     }
 }
 
@@ -47,7 +48,7 @@ public class RegisterRequest : LoginRequest
     public string Name { get; set; } = "";
     public string ConfirmPassword { get; set; } = "";
 
-    public override string? Validate()
+    public override string Validate()
     {
         if (string.IsNullOrWhiteSpace(Name)) return "יש להזין שם מלא";
         Name = Name.Trim();
@@ -63,8 +64,8 @@ public class RegisterRequest : LoginRequest
                 return message;
         }
         if (letters < 2) return message;
-        string? error = base.Validate();
-        if (error != null) return error;
+        string error = base.Validate();
+        if (error.Length > 0) return error;
         PasswordCheck check = new PasswordCheck(Password, ConfirmPassword, Name, Email);
         return check.Error;
     }

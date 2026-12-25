@@ -87,9 +87,11 @@ namespace ViewModel
         public override void Insert(BaseEntity entity)
         {
             // מוסיפים קודם רכב רגיל ואחר כך את הפרטים המיוחדים עם אותו מזהה.
-            if (entity == null || entity.GetType() != NewEntity().GetType()) return;
-            inserted.Add(new ChangeEntity(new CarsDB(), entity));
-            inserted.Add(new ChangeEntity(this, entity));
+            if (entity != null && entity.GetType() == NewEntity().GetType())
+            {
+                inserted.Add(new ChangeEntity(new CarsDB(), entity));
+                inserted.Add(new ChangeEntity(this, entity));
+            }
         }
         protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
         {

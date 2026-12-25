@@ -7,7 +7,7 @@ public static class PasswordTests
     private static void Check(string title, string value, bool expected)
     {
         PasswordCheck check = new PasswordCheck(value, value, "Alexander Peterson", "alex@example.org");
-        bool actual = check.Error == null;
+        bool actual = check.Error.Length == 0;
         if (actual != expected) throw new Exception(title);
         Console.WriteLine("PASS " + title);
     }
@@ -29,9 +29,23 @@ public static class PasswordTests
         Check("same email", "Alex@example.org", false);
         Check("too long", new string('a', 129), false);
         PasswordCheck mismatch = new PasswordCheck("Winter lemon tree", "Winter lemon tree ", "", "");
-        if (mismatch.Error == null) throw new Exception("mismatch");
+        if (mismatch.Error.Length == 0) throw new Exception("mismatch");
         EmailRequest email = new EmailRequest { Email = "missing-domain@" };
-        if (email.Validate() == null) throw new Exception("email");
+        if (email.Validate().Length == 0) throw new Exception("email");
         Console.WriteLine("PASS mismatch and email");
+
+        email.Email = "alex@example.org";
+        if (email.Validate().Length > 0) throw new Exception("valid email");
+        LoginRequest login = new LoginRequest { Email = email.Email, Password = "Winter lemon tree" };
+        if (login.Validate().Length > 0) throw new Exception("valid login");
+        RegisterRequest register = new RegisterRequest
+        {
+            Name = "Alexander Peterson",
+            Email = email.Email,
+            Password = login.Password,
+            ConfirmPassword = login.Password
+        };
+        if (register.Validate().Length > 0) throw new Exception("valid registration");
+        Console.WriteLine("PASS empty validation message on success");
     }
 }

@@ -29,8 +29,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("accounts")]
     public IActionResult Register(RegisterRequest request)
     {
-        string? error = request.Validate();
-        if (error != null) return BadRequest(new AccountResult(error));
+        string error = request.Validate();
+        if (error.Length > 0) return BadRequest(new AccountResult(error));
         string hash = PasswordStorage.Hash(request.Email, request.Password);
         // גם בכתובת כפולה מתקבלת אותה הודעה, בלי ליצור רשומה נוספת.
         db.Register(request.Name, request.Email, hash);
@@ -41,8 +41,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("accounts")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        string? error = request.Validate();
-        if (error != null) return BadRequest(new AccountResult(error));
+        string error = request.Validate();
+        if (error.Length > 0) return BadRequest(new AccountResult(error));
         AccountResult denied = new AccountResult("פרטי ההתחברות שגויים או שהחשבון אינו פעיל");
         StoredAccount? found = db.Find(request.Email);
         if (found == null)
@@ -81,8 +81,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("reset")]
     public IActionResult Forgot(EmailRequest request)
     {
-        string? error = request.Validate();
-        if (error != null) return BadRequest(new AccountResult(error));
+        string error = request.Validate();
+        if (error.Length > 0) return BadRequest(new AccountResult(error));
         if (!reset.Request(request.Email))
             return StatusCode(503, new AccountResult("שירות הדוא״ל אינו זמין כרגע. יש לבדוק את הגדרות השרת"));
         return Ok(new AccountResult("אם קיים חשבון פעיל בכתובת זו, יישלח קוד לעשר דקות", success: true));
@@ -92,8 +92,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("reset")]
     public IActionResult VerifyCode(VerifyRequest request)
     {
-        string? error = request.Validate();
-        if (error != null) return BadRequest(new AccountResult(error));
+        string error = request.Validate();
+        if (error.Length > 0) return BadRequest(new AccountResult(error));
         AccountResult result = reset.Verify(request.Email, request.Code);
         if (!result.Success) return BadRequest(result);
         return Ok(result);
@@ -103,8 +103,8 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("reset")]
     public async Task<IActionResult> ResetPassword(ResetRequest request)
     {
-        string? error = request.Validate();
-        if (error != null) return BadRequest(new AccountResult(error));
+        string error = request.Validate();
+        if (error.Length > 0) return BadRequest(new AccountResult(error));
         AccountResult result = reset.Finish(request);
         if (!result.Success) return BadRequest(result);
         await HttpContext.SignOutAsync();

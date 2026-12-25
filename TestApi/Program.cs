@@ -12,9 +12,15 @@ namespace TestApi
             if (args.Length == 1 && args[0] == "--password-tests")
             {
                 await PasswordApiTests.Run();
-                return;
             }
+            else
+            {
+                await RunDealershipTests();
+            }
+        }
 
+        private static async Task RunDealershipTests()
+        {
             Console.WriteLine("TestApi Started");
             Console.WriteLine("Press Enter when the server is ready");
 

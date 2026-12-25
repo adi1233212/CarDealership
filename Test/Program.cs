@@ -9,9 +9,15 @@ namespace Test
             if (args.Length == 1 && args[0] == "--password-tests")
             {
                 PasswordTests.Run();
-                return;
             }
+            else
+            {
+                RunDealershipTests();
+            }
+        }
 
+        private static void RunDealershipTests()
+        {
             Console.WriteLine("----------------Role---------------");
             RoleList roles;
             RoleDB roleDB = new RoleDB();

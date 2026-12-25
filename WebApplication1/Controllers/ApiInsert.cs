@@ -25,7 +25,7 @@ namespace WebApplication1.Controllers
             UsersDB usersDB = new UsersDB();
             if (string.IsNullOrWhiteSpace(users.Pass)) return 0;
             PasswordCheck check = new PasswordCheck(users.Pass, users.Pass, users.Name, users.Email);
-            if (check.Error != null) return 0;
+            if (check.Error.Length > 0) return 0;
             usersDB.Insert(users);
             int u = usersDB.SaveChanges();
             return u;
