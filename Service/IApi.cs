@@ -1,6 +1,7 @@
-using Model;
+﻿using Model;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -8,15 +9,8 @@ namespace Service
 {
     public interface IApi
     {
-        Task<AccountResult> Login(LoginRequest request);
-        Task<AccountResult> Register(RegisterRequest request);
-        Task<AccountResult> Forgot(EmailRequest request);
-        Task<AccountResult> VerifyCode(VerifyRequest request);
-        Task<AccountResult> ResetPassword(ResetRequest request);
-        Task<AccountResult> Logout();
-
         public Task<UsersList> GetAllUsers ();
-
+        
         public Task<int> UpdateAllUsers (Users users);
 
         public Task<int> InsertAllUsers(Users users);

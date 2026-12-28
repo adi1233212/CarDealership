@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Model;
+using Accounts;
 using ViewModel;
 
 namespace WebApplication1.Controllers;
@@ -16,13 +16,11 @@ namespace WebApplication1.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AccountDB db;
-    private readonly PasswordReset reset;
     private static readonly string Dummy = PasswordStorage.Hash("", Guid.NewGuid().ToString());
 
-    public AuthController(AccountDB db, PasswordReset reset)
+    public AuthController(AccountDB db)
     {
         this.db = db;
-        this.reset = reset;
     }
 
     [HttpPost("register")]
@@ -72,43 +70,9 @@ public class AuthController : ControllerBase
         identity.AddClaim(new Claim(ClaimTypes.Name, user.Name));
         identity.AddClaim(new Claim(ClaimTypes.Email, user.Email));
         identity.AddClaim(new Claim(ClaimTypes.Role, user.Role));
-        identity.AddClaim(new Claim("password-version", reset.Stamp(stored)));
+        identity.AddClaim(new Claim("password-version", Program.SessionStamp(stored)));
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
         return Ok(new AccountResult("התחברת בהצלחה", user, true));
-    }
-
-    [HttpPost("forgot")]
-    [EnableRateLimiting("reset")]
-    public IActionResult Forgot(EmailRequest request)
-    {
-        string error = request.Validate();
-        if (error.Length > 0) return BadRequest(new AccountResult(error));
-        if (!reset.Request(request.Email))
-            return StatusCode(503, new AccountResult("שירות הדוא״ל אינו זמין כרגע. יש לבדוק את הגדרות השרת"));
-        return Ok(new AccountResult("אם קיים חשבון פעיל בכתובת זו, יישלח קוד לעשר דקות", success: true));
-    }
-
-    [HttpPost("verify")]
-    [EnableRateLimiting("reset")]
-    public IActionResult VerifyCode(VerifyRequest request)
-    {
-        string error = request.Validate();
-        if (error.Length > 0) return BadRequest(new AccountResult(error));
-        AccountResult result = reset.Verify(request.Email, request.Code);
-        if (!result.Success) return BadRequest(result);
-        return Ok(result);
-    }
-
-    [HttpPost("reset")]
-    [EnableRateLimiting("reset")]
-    public async Task<IActionResult> ResetPassword(ResetRequest request)
-    {
-        string error = request.Validate();
-        if (error.Length > 0) return BadRequest(new AccountResult(error));
-        AccountResult result = reset.Finish(request);
-        if (!result.Success) return BadRequest(result);
-        await HttpContext.SignOutAsync();
-        return Ok(result);
     }
 
     [Authorize]

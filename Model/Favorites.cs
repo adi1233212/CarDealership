@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,15 +12,7 @@ namespace Model
         private Users userID;
         private Cars carID;
 
-        public Users UserID
-        {
-            get { return userID; }
-            set { userID = value; }
-        }
-        public Cars CarID
-        {
-            get { return carID; }
-            set { carID = value; }
-        }
+        public Users UserID { get => userID; set => userID = value; }
+        public Cars CarID { get => carID; set => carID = value; }
     }
 }

@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\CarDealershipWPF\Accounts\Accounts.csproj" />
     <ProjectReference Include="..\Model\Model.csproj" />
   </ItemGroup>
 

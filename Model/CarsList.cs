@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,15 +12,7 @@ namespace Model
 
         public CarsList(IEnumerable<Cars> list) : base(list) { }
 
-        public CarsList(IEnumerable<BaseEntity> list)
-        {
-            // כל שורה שחזרה מהמסד הופכת לפריט ברשימה המתאימה.
-            List<BaseEntity> items = new List<BaseEntity>(list);
-            for (int i = 0; i < items.Count; i++)
-            {
-                Add((Cars)items[i]);
-            }
-        }
+        public CarsList(IEnumerable<BaseEntity> list)   :base(list.Cast<Cars>().ToList()) { }
 
 
     }

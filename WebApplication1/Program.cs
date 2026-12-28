@@ -1,4 +1,5 @@
-using WebApplication1;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using System.Threading.RateLimiting;
 using System.Data.OleDb;
@@ -6,6 +7,7 @@ using System.Security.Claims;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.RateLimiting;
+using Accounts;
 using Model;
 using ViewModel;
 
@@ -28,11 +30,6 @@ public class Program
         };
         builder.Services.AddSingleton(new AccountDB(connection.ConnectionString));
 
-        builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services.AddSingleton<IResetMail, ResetMail>();
-        builder.Services.AddSingleton<PasswordReset>();
-        // משתמשים באותו עצם גם לבקשות האיפוס וגם למשלוח הדואר ברקע.
-        builder.Services.AddHostedService<PasswordReset>(GetResetService);
         builder.Services.AddControllers().AddJsonOptions(ConfigureJson);
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(ConfigureCookie);
@@ -56,11 +53,6 @@ public class Program
         app.MapControllers();
         app.Run();
 
-    }
-
-    private static PasswordReset GetResetService(IServiceProvider provider)
-    {
-        return provider.GetRequiredService<PasswordReset>();
     }
 
     // השרת יכול לקבל סיסמה אבל אסור לו לשלוח אותה בחזרה, גם בתוך רשימת מכירות.
@@ -100,6 +92,15 @@ public class Program
         options.Events.OnRedirectToAccessDenied = AccessDenied;
     }
 
+    // שומרים בעוגייה חתימה של גרסת הסיסמה כדי לזהות שינוי בלי לחשוף את הסיסמה.
+    private static readonly byte[] sessionKey = RandomNumberGenerator.GetBytes(32);
+
+    internal static string SessionStamp(string storedPassword)
+    {
+        byte[] data = Encoding.UTF8.GetBytes("session:" + storedPassword);
+        return Convert.ToBase64String(HMACSHA256.HashData(sessionKey, data));
+    }
+
     // בודקים שוב את התפקיד ואת גרסת הסיסמה כדי לבטל כניסה ישנה אחרי שינוי.
     private static Task CheckSession(CookieValidatePrincipalContext context)
     {
@@ -116,9 +117,8 @@ public class Program
             return Task.CompletedTask;
         }
         AccountDB db = context.HttpContext.RequestServices.GetRequiredService<AccountDB>();
-        PasswordReset reset = context.HttpContext.RequestServices.GetRequiredService<PasswordReset>();
         StoredAccount? found = db.Find(email.Trim().ToLowerInvariant());
-        if (found == null || reset.Stamp(found.Password) != principal.FindFirstValue("password-version")
+        if (found == null || SessionStamp(found.Password) != principal.FindFirstValue("password-version")
             || found.User.Id.ToString() != principal.FindFirstValue(ClaimTypes.NameIdentifier)
             || found.User.Role != principal.FindFirstValue(ClaimTypes.Role))
             context.RejectPrincipal();
@@ -137,18 +137,10 @@ public class Program
         return Task.CompletedTask;
     }
 
-    // שומרים על שתי מכסות נפרדות של בקשות בדקה.
     private static void ConfigureLimits(RateLimiterOptions options)
     {
         options.RejectionStatusCode = 429;
-        options.AddFixedWindowLimiter("reset", ResetLimit);
         options.AddFixedWindowLimiter("accounts", AccountLimit);
-    }
-
-    private static void ResetLimit(FixedWindowRateLimiterOptions limit)
-    {
-        limit.PermitLimit = 60;
-        limit.Window = TimeSpan.FromMinutes(1);
     }
 
     private static void AccountLimit(FixedWindowRateLimiterOptions limit)

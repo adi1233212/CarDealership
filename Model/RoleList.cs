@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -12,15 +13,7 @@ namespace Model
 
         public RoleList(IEnumerable<Role> list) : base(list) { }
 
-        public RoleList(IEnumerable<BaseEntity> list)
-        {
-            // כל שורה שחזרה מהמסד הופכת לפריט ברשימה המתאימה.
-            List<BaseEntity> items = new List<BaseEntity>(list);
-            for (int i = 0; i < items.Count; i++)
-            {
-                Add((Role)items[i]);
-            }
-        }
+        public RoleList(IEnumerable<BaseEntity> list) : base(list.Cast<Role>().ToList()) { }
 
     }
 }
